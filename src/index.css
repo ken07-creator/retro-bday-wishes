@@ -1,0 +1,661 @@
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color: #dff3ff;
+  background: #05050a;
+  font-family: "VT323", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(58, 16, 94, 0.55), transparent 44%),
+    radial-gradient(circle at 80% 70%, rgba(9, 46, 112, 0.48), transparent 48%),
+    #05050a;
+  cursor: crosshair;
+}
+
+.app-root {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.crt-frame {
+  position: relative;
+  width: min(900px, 90vw);
+  border: 3px solid rgba(130, 210, 255, 0.6);
+  box-shadow: 0 0 30px rgba(255, 79, 216, 0.3), inset 0 0 40px rgba(73, 199, 255, 0.18);
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(5, 8, 16, 0.88);
+  backdrop-filter: blur(2px);
+}
+
+.scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.04) 0px,
+    rgba(255, 255, 255, 0.04) 1px,
+    transparent 2px,
+    transparent 4px
+  );
+  pointer-events: none;
+  mix-blend-mode: overlay;
+}
+
+.scanlines.soft {
+  opacity: 0.5;
+}
+
+.noise {
+  position: absolute;
+  inset: 0;
+  opacity: 0.12;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.35) 1px, transparent 1px);
+  background-size: 3px 3px;
+  animation: flicker 0.12s infinite;
+}
+
+.glitch-bar {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 10px;
+  background: linear-gradient(90deg, transparent, rgba(255, 91, 236, 0.7), transparent);
+  mix-blend-mode: screen;
+}
+
+.pixel-title,
+.menu-title {
+  font-family: "Press Start 2P", monospace;
+  letter-spacing: 2px;
+}
+
+.scene-boot .crt-frame {
+  padding: 3rem 2rem;
+}
+
+.pixel-title {
+  font-size: clamp(1.4rem, 4vw, 2.4rem);
+  color: #70eaff;
+  text-shadow: 0 0 18px rgba(97, 238, 255, 0.75), 0 0 36px rgba(255, 97, 206, 0.4);
+  margin-bottom: 1.5rem;
+}
+
+.boot-lines {
+  line-height: 1.6;
+  font-size: 1.5rem;
+  opacity: 0.9;
+}
+
+.loading-wrap {
+  margin-top: 1rem;
+  width: 100%;
+  height: 22px;
+  border: 2px solid #62e7ff;
+  background: rgba(20, 30, 60, 0.35);
+}
+
+.loading-bar {
+  height: 100%;
+  background: linear-gradient(90deg, #67e8ff, #ff61ce);
+  box-shadow: 0 0 18px rgba(110, 245, 255, 0.8);
+  transition: width 0.18s linear;
+}
+
+.boot-percent {
+  margin-top: 0.8rem;
+  font-size: 1.3rem;
+  color: #ff77d8;
+}
+
+.scene-menu .menu-frame {
+  padding: 2.8rem 2rem 2.2rem;
+}
+
+.menu-title {
+  color: #ffd17b;
+  text-align: center;
+  margin-bottom: 1.8rem;
+  font-size: clamp(1rem, 2.3vw, 1.5rem);
+}
+
+.menu-list {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.menu-btn {
+  border: 2px solid rgba(98, 232, 255, 0.7);
+  background: rgba(9, 20, 40, 0.8);
+  color: #dff3ff;
+  padding: 0.75rem 0.9rem;
+  text-align: left;
+  font-size: 1.25rem;
+  transition: all 180ms ease;
+}
+
+.menu-btn:hover,
+.menu-btn.selected {
+  transform: translateX(8px);
+  background: rgba(46, 15, 74, 0.9);
+  border-color: #ff6cd6;
+  box-shadow: 0 0 16px rgba(255, 108, 214, 0.45);
+}
+
+.caret {
+  display: inline-block;
+  width: 1rem;
+  color: #7df0ff;
+}
+
+.menu-help {
+  margin-top: 1.2rem;
+  color: #8db9ff;
+  opacity: 0.85;
+}
+
+.overlay-card {
+  position: absolute;
+  width: min(480px, 86vw);
+  padding: 1rem;
+  border: 2px solid rgba(112, 234, 255, 0.8);
+  background: rgba(11, 15, 30, 0.92);
+  box-shadow: 0 0 24px rgba(76, 246, 255, 0.35);
+  z-index: 12;
+}
+
+.overlay-card h3 {
+  margin: 0 0 0.8rem;
+  color: #ff84db;
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.9rem;
+}
+
+.overlay-card p {
+  font-size: 1.2rem;
+  margin: 0.3rem 0;
+}
+
+.overlay-card.roomy {
+  top: 8%;
+  right: 2.5%;
+}
+
+.scene-room {
+  background:
+    radial-gradient(circle at 24% 18%, rgba(255, 95, 204, 0.2), transparent 40%),
+    radial-gradient(circle at 68% 22%, rgba(107, 242, 255, 0.17), transparent 45%),
+    linear-gradient(180deg, #0d1024 0%, #140f21 55%, #0f1123 100%);
+}
+
+.room-world {
+  width: min(1150px, 95vw);
+  height: min(780px, 90vh);
+  border: 2px solid rgba(126, 225, 255, 0.64);
+  background: rgba(8, 11, 24, 0.85);
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.7), 0 0 35px rgba(96, 208, 255, 0.25);
+}
+
+.room-glow {
+  position: absolute;
+  inset: -20%;
+  background: radial-gradient(circle, rgba(255, 181, 104, 0.24), transparent 62%);
+  opacity: 0.6;
+}
+
+.rain-window {
+  position: absolute;
+  right: 6%;
+  top: 8%;
+  width: 29%;
+  height: 32%;
+  border: 3px solid rgba(89, 184, 255, 0.7);
+  background: linear-gradient(180deg, #1a244d 0%, #081126 100%);
+  overflow: hidden;
+}
+
+.rain-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(180deg, rgba(163, 221, 255, 0.18) 0%, transparent 50%);
+}
+
+.rain-overlay::after {
+  content: "";
+  position: absolute;
+  inset: -30% 0;
+  background: repeating-linear-gradient(
+    100deg,
+    transparent 0 10px,
+    rgba(185, 228, 255, 0.22) 10px 12px,
+    transparent 12px 21px
+  );
+  animation: rain 0.8s linear infinite;
+}
+
+.stars-overlay {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 20% 30%, #fff 2px, transparent 2px),
+    radial-gradient(circle at 70% 20%, #ffd978 2px, transparent 2px),
+    radial-gradient(circle at 40% 65%, #95d9ff 2px, transparent 2px);
+}
+
+.fairy-row {
+  position: absolute;
+  left: 6%;
+  top: 6%;
+  display: flex;
+  gap: 0.7rem;
+}
+
+.fairy-row span {
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: #ffd789;
+  box-shadow: 0 0 10px rgba(255, 216, 139, 0.8);
+  animation: blink 1.6s ease-in-out infinite;
+}
+
+.desk {
+  position: absolute;
+  left: 5%;
+  bottom: 8%;
+  width: 52%;
+  height: 38%;
+  border-top: 4px solid rgba(248, 177, 114, 0.7);
+  background: linear-gradient(180deg, rgba(42, 24, 38, 0.56), rgba(30, 20, 28, 0.8));
+}
+
+.cake {
+  position: absolute;
+  left: 8%;
+  bottom: 15%;
+  width: 120px;
+  height: 90px;
+  border: 2px solid #ff94dc;
+  background: linear-gradient(180deg, #6f376d, #462943);
+  color: #ffe7f8;
+  box-shadow: 0 0 14px rgba(255, 129, 216, 0.3);
+}
+
+.cake::before {
+  content: "";
+  position: absolute;
+  top: -22px;
+  left: 28px;
+  width: 8px;
+  height: 20px;
+  background: #ffe8ad;
+  box-shadow: 20px 0 #ffe8ad, 40px 0 #ffe8ad;
+}
+
+.cake.lit::after {
+  content: "";
+  position: absolute;
+  top: -33px;
+  left: 29px;
+  width: 7px;
+  height: 10px;
+  border-radius: 999px;
+  background: #ffd27e;
+  box-shadow: 20px 0 #ffd27e, 40px 0 #ffd27e, 0 0 20px rgba(255, 190, 86, 0.8);
+  animation: flame 0.3s ease-in-out infinite alternate;
+}
+
+.cake-label {
+  position: absolute;
+  bottom: 8px;
+  left: 0;
+  right: 0;
+  text-align: center;
+}
+
+.gift {
+  position: absolute;
+  width: 86px;
+  height: 74px;
+  border: 2px solid rgba(98, 232, 255, 0.8);
+  color: #d8f6ff;
+  background: linear-gradient(180deg, rgba(31, 62, 99, 0.85), rgba(18, 38, 65, 0.8));
+  animation: floaty 2.8s ease-in-out infinite;
+}
+
+.gift:hover {
+  transform: translateY(-5px) scale(1.05);
+  box-shadow: 0 0 20px rgba(97, 234, 255, 0.46);
+}
+
+.gift.g1 {
+  left: 36%;
+  bottom: 11%;
+}
+
+.gift.g2 {
+  left: 52%;
+  bottom: 19%;
+  animation-delay: 0.4s;
+}
+
+.gift.g3 {
+  left: 67%;
+  bottom: 10%;
+  animation-delay: 0.8s;
+}
+
+.crt-tv {
+  position: absolute;
+  right: 39%;
+  top: 15%;
+  width: 210px;
+  height: 150px;
+  border: 4px solid rgba(248, 181, 117, 0.68);
+  background: #241d26;
+}
+
+.tv-screen {
+  margin: 10px;
+  height: calc(100% - 20px);
+  border: 2px solid rgba(110, 233, 255, 0.62);
+  padding: 8px;
+  font-size: 1rem;
+  line-height: 1.1;
+  background:
+    linear-gradient(0deg, rgba(255, 255, 255, 0.04), transparent),
+    repeating-linear-gradient(180deg, transparent 0 2px, rgba(255, 255, 255, 0.06) 2px 3px),
+    #08101e;
+  color: #9ef5ff;
+}
+
+.arcade-cabinet {
+  position: absolute;
+  right: 4%;
+  bottom: 8%;
+  width: 340px;
+  padding: 0.6rem;
+  border: 3px solid rgba(255, 117, 217, 0.66);
+  background: linear-gradient(180deg, rgba(27, 18, 46, 0.9), rgba(13, 8, 22, 0.94));
+}
+
+.arcade-cabinet h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1rem;
+  color: #ffc87e;
+  font-family: "Press Start 2P", monospace;
+}
+
+.arcade-screen {
+  border: 2px solid rgba(109, 226, 255, 0.66);
+  padding: 0.25rem;
+  background: #070a15;
+}
+
+.pixel-canvas {
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.arcade-hint {
+  font-size: 0.96rem;
+  color: #b1d6ff;
+  margin-top: 0.3rem;
+}
+
+.unlock-banner {
+  margin-top: 0.4rem;
+  padding: 0.3rem;
+  color: #151224;
+  background: linear-gradient(90deg, #63efff, #ff8adb);
+  font-family: "Press Start 2P", monospace;
+  font-size: 0.63rem;
+}
+
+.secret-pixel {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: none;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.secret-pixel:hover {
+  box-shadow: 0 0 12px rgba(255, 233, 145, 0.8);
+}
+
+.secret-pixel.s1 {
+  left: 12%;
+  top: 34%;
+}
+
+.secret-pixel.s2 {
+  right: 30%;
+  top: 40%;
+}
+
+.secret-pixel.s3 {
+  left: 69%;
+  bottom: 42%;
+}
+
+.balloon {
+  position: absolute;
+  width: 52px;
+  height: 66px;
+  border-radius: 50% 50% 44% 44%;
+  background: rgba(255, 137, 230, 0.85);
+  box-shadow: 0 0 20px rgba(255, 137, 230, 0.4);
+  animation: sway 3.1s ease-in-out infinite;
+}
+
+.balloon::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -26px;
+  width: 1px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.balloon.b1 {
+  left: 18%;
+  top: 16%;
+}
+
+.balloon.b2 {
+  left: 28%;
+  top: 20%;
+  background: rgba(122, 245, 255, 0.85);
+  animation-delay: 0.7s;
+}
+
+.balloon.b3 {
+  left: 38%;
+  top: 12%;
+  background: rgba(255, 179, 117, 0.85);
+  animation-delay: 1.1s;
+}
+
+.power-btn,
+.mute-toggle {
+  border: 2px solid rgba(104, 235, 255, 0.7);
+  background: rgba(15, 21, 42, 0.9);
+  color: #d6f6ff;
+  font-size: 1.1rem;
+  padding: 0.45rem 0.85rem;
+}
+
+.power-btn {
+  position: absolute;
+  left: 4%;
+  top: 4%;
+}
+
+.mute-toggle {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 20;
+}
+
+.confetti-wrap {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.confetti {
+  position: absolute;
+  width: 8px;
+  height: 14px;
+  top: 40%;
+  animation: confetti 1.5s ease-out forwards;
+}
+
+.note-toast {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.5rem 0.9rem;
+  background: rgba(11, 14, 26, 0.9);
+  border: 2px solid rgba(255, 152, 226, 0.7);
+  box-shadow: 0 0 15px rgba(255, 123, 211, 0.35);
+  color: #e8faff;
+  z-index: 21;
+}
+
+.scene-ending {
+  background:
+    radial-gradient(circle at 50% 35%, rgba(255, 186, 122, 0.24), transparent 48%),
+    linear-gradient(180deg, #05060a, #0a0b13);
+}
+
+.ending-text {
+  font-family: "Press Start 2P", monospace;
+  color: #fff1cc;
+  text-shadow: 0 0 14px rgba(255, 204, 142, 0.45);
+  text-align: center;
+}
+
+.ending-sub {
+  margin-top: 1.2rem;
+  color: #ffd8ee;
+  font-size: 1.45rem;
+}
+
+.ending-particles span {
+  position: absolute;
+  bottom: -10px;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(255, 214, 145, 0.8);
+  animation: drift 7s linear infinite;
+}
+
+@keyframes flicker {
+  50% {
+    opacity: 0.06;
+  }
+}
+
+@keyframes rain {
+  to {
+    transform: translateY(35%);
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes floaty {
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes flame {
+  to {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes sway {
+  50% {
+    transform: translateX(4px) translateY(-9px);
+  }
+}
+
+@keyframes confetti {
+  to {
+    transform: translateY(240px) rotate(520deg);
+    opacity: 0;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateY(-110vh);
+    opacity: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .room-world {
+    width: 98vw;
+    height: 95vh;
+  }
+
+  .arcade-cabinet {
+    width: 300px;
+  }
+
+  .crt-tv {
+    width: 178px;
+    height: 132px;
+    right: 36%;
+  }
+
+  .gift {
+    width: 68px;
+    height: 58px;
+  }
+}
+
